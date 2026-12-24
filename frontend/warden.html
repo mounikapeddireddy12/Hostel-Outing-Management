@@ -1,0 +1,3647 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+
+
+<head>
+
+
+
+    <meta charset="UTF-8">
+
+
+
+    <meta
+
+        name="viewport"
+
+        content="width=device-width, initial-scale=1.0"
+
+    >
+
+
+
+    <title>Warden Dashboard</title>
+
+
+
+    <link
+
+        rel="stylesheet"
+
+        href="style.css"
+
+    >
+
+
+
+    <style>
+
+
+
+        /* ==========================================
+
+           WARDEN TABS
+
+        =========================================== */
+
+
+
+        .outingTabs {
+
+
+
+            display: flex;
+
+
+
+            gap: 12px;
+
+
+
+            margin-bottom: 25px;
+
+
+
+            background: #f5f7fb;
+
+
+
+            padding: 6px;
+
+
+
+            border-radius: 14px;
+
+
+
+        }
+
+
+
+
+
+        .outingTab {
+
+
+
+            flex: 1;
+
+
+
+            border: none;
+
+
+
+            background: transparent;
+
+
+
+            padding: 14px 20px;
+
+
+
+            border-radius: 10px;
+
+
+
+            font-size: 15px;
+
+
+
+            font-weight: 700;
+
+
+
+            color: #6b7280;
+
+
+
+            cursor: pointer;
+
+
+
+            transition: 0.2s ease;
+
+
+
+        }
+
+
+
+
+
+        .outingTab:hover {
+
+
+
+            background: #e9edf5;
+
+
+
+            color: #172033;
+
+
+
+        }
+
+
+
+
+
+        .outingTab.active {
+
+
+
+            background: white;
+
+
+
+            color: #172033;
+
+
+
+            box-shadow:
+
+                0 3px 10px rgba(
+
+                    0,
+
+                    0,
+
+                    0,
+
+                    0.08
+
+                );
+
+
+
+        }
+
+
+
+
+
+        .outingTab span {
+
+
+
+            display: inline-flex;
+
+
+
+            align-items: center;
+
+
+
+            justify-content: center;
+
+
+
+            min-width: 24px;
+
+
+
+            height: 24px;
+
+
+
+            padding: 0 7px;
+
+
+
+            margin-left: 6px;
+
+
+
+            border-radius: 20px;
+
+
+
+            background: #e8ecf3;
+
+
+
+            font-size: 12px;
+
+
+
+        }
+
+
+
+
+
+        .outingTab.active span {
+
+
+
+            background: #172033;
+
+
+
+            color: white;
+
+
+
+        }
+
+
+
+
+
+        /* ==========================================
+
+           TAB SECTIONS
+
+        =========================================== */
+
+
+
+        .wardenTabSection {
+
+
+
+            display: none;
+
+
+
+        }
+
+
+
+
+
+        .wardenTabSection.active {
+
+
+
+            display: block;
+
+
+
+        }
+
+
+
+
+
+        /* ==========================================
+
+           MOBILE
+
+        =========================================== */
+
+
+
+        @media (max-width: 650px) {
+
+
+
+            .outingTabs {
+
+
+
+                flex-direction: column;
+
+
+
+            }
+
+
+
+
+
+            .outingTab {
+
+
+
+                width: 100%;
+
+
+
+            }
+
+
+
+        }
+
+
+
+    
+
+        /* Outing request Accept / Reject actions */
+        .outingActionButtons { display: flex; gap: 12px; margin-top: 20px; }
+        .outingActionButton { flex: 1; padding: 12px 16px; border: none; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; transition: 0.2s ease; }
+        .acceptOutingButton { background: #e8f7ed; color: #218347; }
+        .acceptOutingButton:hover { background: #d2f0dc; }
+        .rejectOutingButton { background: #fff0f0; color: #c62828; }
+        .rejectOutingButton:hover { background: #ffdddd; }
+        @media (max-width: 600px) { .outingActionButtons { flex-direction: column; } }
+</style>
+
+
+
+</head>
+
+
+
+
+
+<body class="wardenPage">
+
+
+
+
+
+    <div class="wardenContainer">
+
+
+
+
+
+        <!-- ==========================================
+
+             HEADER
+
+        =========================================== -->
+
+
+
+        <header class="wardenHeader">
+
+
+
+            <div>
+
+
+
+                <p class="pageLabel">
+
+                    WARDEN PORTAL
+
+                </p>
+
+
+
+                <h1>
+
+                    Warden Dashboard
+
+                </h1>
+
+
+
+                <p id="welcomeMessage">
+
+                    Review and manage student outing requests
+
+                </p>
+
+
+
+            </div>
+
+
+
+
+
+            <div class="wardenProfile">
+
+                👤
+
+            </div>
+
+
+
+        </header>
+
+
+
+
+
+
+
+        <!-- ==========================================
+
+             OUTING TABS
+
+        =========================================== -->
+
+
+
+        <div class="outingTabs">
+
+
+
+
+
+            <!-- OUTING REQUESTS TAB -->
+
+
+
+            <button
+
+                id="requestsTab"
+
+                class="outingTab active"
+
+                onclick="showWardenSection('requests')"
+
+            >
+
+
+
+                📋 Outing Requests
+
+
+
+                <span id="requestsCount">
+
+                    0
+
+                </span>
+
+
+
+            </button>
+
+
+
+
+
+
+
+            <!-- CURRENT OUTINGS TAB -->
+
+
+
+            <button
+
+                id="currentTab"
+
+                class="outingTab"
+
+                onclick="showWardenSection('current')"
+
+            >
+
+
+
+                🚨 Current Outings
+
+
+
+                <span id="currentCount">
+
+                    0
+
+                </span>
+
+
+
+            </button>
+
+
+
+
+
+        </div>
+
+
+
+
+
+
+
+        <!-- ==========================================
+
+             OUTING REQUESTS SECTION
+
+        =========================================== -->
+
+
+
+        <section
+
+            id="requestsSection"
+
+            class="wardenTabSection active"
+
+        >
+
+
+
+
+
+            <div class="requestHeading">
+
+
+
+                <div>
+
+
+
+                    <h2>
+
+                        Outing Requests
+
+                    </h2>
+
+
+
+                    <p>
+
+                        Review outing requests submitted by students
+
+                    </p>
+
+
+
+                </div>
+
+
+
+
+
+                <div class="requestIcon">
+
+                    📋
+
+                </div>
+
+
+
+            </div>
+
+
+
+
+
+
+
+            <main
+
+                id="outingRequests"
+
+                class="wardenRequests"
+
+            >
+
+
+
+            </main>
+
+
+
+
+
+        </section>
+
+
+
+
+
+
+
+        <!-- ==========================================
+
+             CURRENT OUTINGS SECTION
+
+        =========================================== -->
+
+
+
+        <section
+
+            id="currentSection"
+
+            class="wardenTabSection"
+
+        >
+
+
+
+
+
+            <div class="requestHeading">
+
+
+
+                <div>
+
+
+
+                    <h2>
+
+                        Current Outings 🚨
+
+                    </h2>
+
+
+
+                    <p>
+
+                        Local students who are currently outside
+
+                    </p>
+
+
+
+                </div>
+
+
+
+
+
+                <div class="requestIcon">
+
+                    🚨
+
+                </div>
+
+
+
+            </div>
+
+
+
+
+
+
+
+            <main
+
+                id="currentlyOutside"
+
+                class="wardenRequests"
+
+            >
+
+
+
+            </main>
+
+
+
+
+
+        </section>
+
+
+
+
+
+    </div>
+
+
+
+
+
+
+
+    <script>
+
+
+
+
+
+        /* ==========================================
+
+           GET LOGGED-IN USER
+
+        =========================================== */
+
+
+
+        const user =
+
+            JSON.parse(
+
+                localStorage.getItem("user")
+
+            );
+
+
+
+
+
+
+
+        /* ==========================================
+
+           WARDEN ACCESS PROTECTION
+
+        =========================================== */
+
+
+
+        if (
+
+            !user ||
+
+            user.role !== "warden"
+
+        ) {
+
+
+
+            alert(
+
+                "Access denied. Warden login required."
+
+            );
+
+
+
+            window.location.href =
+
+                "index.html";
+
+
+
+        }
+
+
+
+
+
+
+
+        /* ==========================================
+
+           WELCOME MESSAGE
+
+        =========================================== */
+
+
+
+        if (user) {
+
+
+
+            const welcomeMessage =
+
+                document.getElementById(
+
+                    "welcomeMessage"
+
+                );
+
+
+
+            if (welcomeMessage) {
+
+
+
+                welcomeMessage.textContent =
+
+                    "Welcome, " +
+
+                    user.name +
+
+                    ". Review and manage student outing requests.";
+
+
+
+            }
+
+
+
+        }
+
+
+
+
+
+
+
+        /* ==========================================
+
+           SWITCH BETWEEN TABS
+
+        =========================================== */
+
+
+
+        function showWardenSection(
+
+            section
+
+        ) {
+
+
+
+
+
+            const requestsSection =
+
+                document.getElementById(
+
+                    "requestsSection"
+
+                );
+
+
+
+
+
+            const currentSection =
+
+                document.getElementById(
+
+                    "currentSection"
+
+                );
+
+
+
+
+
+            const requestsTab =
+
+                document.getElementById(
+
+                    "requestsTab"
+
+                );
+
+
+
+
+
+            const currentTab =
+
+                document.getElementById(
+
+                    "currentTab"
+
+                );
+
+
+
+
+
+
+
+            if (
+
+                section === "requests"
+
+            ) {
+
+
+
+
+
+                requestsSection.classList.add(
+
+                    "active"
+
+                );
+
+
+
+
+
+                currentSection.classList.remove(
+
+                    "active"
+
+                );
+
+
+
+
+
+                requestsTab.classList.add(
+
+                    "active"
+
+                );
+
+
+
+
+
+                currentTab.classList.remove(
+
+                    "active"
+
+                );
+
+
+
+
+
+            }
+
+
+
+
+
+            else if (
+
+                section === "current"
+
+            ) {
+
+
+
+
+
+                currentSection.classList.add(
+
+                    "active"
+
+                );
+
+
+
+
+
+                requestsSection.classList.remove(
+
+                    "active"
+
+                );
+
+
+
+
+
+                currentTab.classList.add(
+
+                    "active"
+
+                );
+
+
+
+
+
+                requestsTab.classList.remove(
+
+                    "active"
+
+                );
+
+
+
+
+
+                /*
+
+                    Refresh current outings whenever
+
+                    the Warden opens this tab.
+
+                */
+
+
+
+                loadCurrentlyOutside();
+
+
+
+            }
+
+
+
+        }
+
+
+
+
+
+
+
+        /* ==========================================
+
+           LOAD PENDING OUTING REQUESTS
+
+        =========================================== */
+
+
+
+        async function loadOutings() {
+
+
+
+
+
+            try {
+
+
+
+
+
+                const response =
+
+                    await fetch(
+
+                        "http://localhost:5000/warden/outings",
+
+                        {
+
+                            headers: {
+
+
+
+                                "user-id":
+
+                                    user.id
+
+
+
+                            }
+
+                        }
+
+                    );
+
+
+
+
+
+
+
+                const data =
+
+                    await response.json();
+
+
+
+
+
+
+
+                const container =
+
+                    document.getElementById(
+
+                        "outingRequests"
+
+                    );
+
+
+
+
+
+
+
+                const requestsCount =
+
+                    document.getElementById(
+
+                        "requestsCount"
+
+                    );
+
+
+
+
+
+
+
+                /* ==================================
+
+                   UPDATE REQUEST COUNT
+
+                =================================== */
+
+
+
+                if (requestsCount) {
+
+
+
+                    requestsCount.textContent =
+
+                        data.success &&
+
+                        data.outings
+
+                            ? data.outings.length
+
+                            : 0;
+
+
+
+                }
+
+
+
+
+
+
+
+                /* ==================================
+
+                   SERVER ERROR
+
+                =================================== */
+
+
+
+                if (!data.success) {
+
+
+
+
+
+                    container.innerHTML = `
+
+
+
+                        <div class="wardenMessage">
+
+
+
+                            <div class="wardenMessageIcon">
+
+                                ⚠️
+
+                            </div>
+
+
+
+                            <h2>
+
+                                Unable to load requests
+
+                            </h2>
+
+
+
+                            <p>
+
+                                ${
+
+                                    data.message ||
+
+                                    "Something went wrong while loading outing requests."
+
+                                }
+
+                            </p>
+
+
+
+                        </div>
+
+
+
+                    `;
+
+
+
+
+
+                    return;
+
+
+
+                }
+
+
+
+
+
+
+
+                /* ==================================
+
+                   NO PENDING REQUESTS
+
+                =================================== */
+
+
+
+                if (
+
+                    !data.outings ||
+
+                    data.outings.length === 0
+
+                ) {
+
+
+
+
+
+                    container.innerHTML = `
+
+
+
+                        <div class="wardenMessage">
+
+
+
+                            <div class="wardenMessageIcon">
+
+                                ✓
+
+                            </div>
+
+
+
+                            <h2>
+
+                                All caught up!
+
+                            </h2>
+
+
+
+                            <p>
+
+                                There are currently no pending
+
+                                outing requests.
+
+                            </p>
+
+
+
+                        </div>
+
+
+
+                    `;
+
+
+
+
+
+                    return;
+
+
+
+                }
+
+
+
+
+
+
+
+                /* ==================================
+
+                   CLEAR OLD REQUESTS
+
+                =================================== */
+
+
+
+                container.innerHTML =
+
+                    "";
+
+
+
+
+
+
+
+                /* ==================================
+
+                   CREATE REQUEST CARDS
+
+                =================================== */
+
+
+
+                data.outings.forEach(
+
+                    function(outing) {
+
+
+
+
+
+                        const outingDiv =
+
+                            document.createElement(
+
+                                "div"
+
+                            );
+
+
+
+
+
+                        outingDiv.className =
+
+                            "wardenRequestCard";
+
+
+
+
+
+
+
+                        /* ==================================
+
+                           OUTING TYPE
+
+                        =================================== */
+
+
+
+                        const outingType =
+
+                            outing.outing_type === "HOME"
+
+                                ? "🏠 HOME"
+
+                                : "📍 LOCAL";
+
+
+
+
+
+
+
+                        const outingIcon =
+
+                            outing.outing_type === "HOME"
+
+                                ? "🏠"
+
+                                : "📍";
+
+
+
+
+
+
+
+                        /* ==================================
+
+                           LOCATION
+
+                        =================================== */
+
+
+
+                        const locationContent =
+
+
+
+                            outing.outing_type === "HOME"
+
+
+
+                            ?
+
+
+
+                            `
+
+
+
+                                <div class="wardenDetail">
+
+
+
+                                    <span class="detailIcon">
+
+                                        🏠
+
+                                    </span>
+
+
+
+                                    <div>
+
+
+
+                                        <small>
+
+                                            Home Address
+
+                                        </small>
+
+
+
+                                        <strong>
+
+                                            ${
+
+                                                outing.home_address ||
+
+                                                "Not provided"
+
+                                            }
+
+                                        </strong>
+
+
+
+                                    </div>
+
+
+
+                                </div>
+
+
+
+                            `
+
+
+
+                            :
+
+
+
+                            `
+
+
+
+                                <div class="wardenDetail">
+
+
+
+                                    <span class="detailIcon">
+
+                                        📍
+
+                                    </span>
+
+
+
+                                    <div>
+
+
+
+                                        <small>
+
+                                            Destination
+
+                                        </small>
+
+
+
+                                        <strong>
+
+                                            ${
+
+                                                outing.destination ||
+
+                                                "Not provided"
+
+                                            }
+
+                                        </strong>
+
+
+
+                                    </div>
+
+
+
+                                </div>
+
+
+
+                            `;
+
+
+
+
+
+
+
+                        /* ==================================
+
+                           CARD HTML
+
+                        =================================== */
+
+
+
+                        outingDiv.innerHTML = `
+
+
+
+
+
+                            <!-- CARD HEADER -->
+
+
+
+                            <div class="wardenCardHeader">
+
+
+
+
+
+                                <div class="studentInfo">
+
+
+
+
+
+                                    <div class="studentAvatar">
+
+                                        👤
+
+                                    </div>
+
+
+
+
+
+                                    <div>
+
+
+
+                                        <h3>
+
+                                            ${
+
+                                                outing.name ||
+
+                                                "Student"
+
+                                            }
+
+                                        </h3>
+
+
+
+
+
+                                        <p>
+
+                                            ${
+
+                                                outing.email ||
+
+                                                ""
+
+                                            }
+
+                                        </p>
+
+
+
+                                    </div>
+
+
+
+
+
+                                </div>
+
+
+
+
+
+
+
+                                <span class="pendingBadge">
+
+
+
+                                    ${outingType}
+
+
+
+                                    · PENDING
+
+
+
+                                </span>
+
+
+
+
+
+                            </div>
+
+
+
+
+
+
+
+                            <!-- OUTING DETAILS -->
+
+
+
+                            <div class="wardenDetails">
+
+
+
+
+
+                                <!-- OUTING TYPE -->
+
+
+
+                                <div class="wardenDetail">
+
+
+
+                                    <span class="detailIcon">
+
+                                        ${outingIcon}
+
+                                    </span>
+
+
+
+
+
+                                    <div>
+
+
+
+                                        <small>
+
+                                            Outing Type
+
+                                        </small>
+
+
+
+
+
+                                        <strong>
+
+
+
+                                            ${
+
+                                                outing.outing_type === "HOME"
+
+                                                    ? "Home Outing"
+
+                                                    : "Local Outing"
+
+                                            }
+
+
+
+                                        </strong>
+
+
+
+                                    </div>
+
+
+
+                                </div>
+
+
+
+
+
+
+
+                                <!-- DESTINATION / HOME -->
+
+
+
+                                ${locationContent}
+
+
+
+
+
+
+
+                                <!-- REASON -->
+
+
+
+                                <div class="wardenDetail">
+
+
+
+                                    <span class="detailIcon">
+
+                                        📝
+
+                                    </span>
+
+
+
+
+
+                                    <div>
+
+
+
+                                        <small>
+
+                                            Reason
+
+                                        </small>
+
+
+
+
+
+                                        <strong>
+
+
+
+                                            ${
+
+                                                outing.reason ||
+
+                                                "Not provided"
+
+                                            }
+
+
+
+                                        </strong>
+
+
+
+                                    </div>
+
+
+
+                                </div>
+
+
+
+
+
+
+
+                                <!-- LEAVING DATE -->
+
+
+
+                                <div class="wardenDetail">
+
+
+
+                                    <span class="detailIcon">
+
+                                        📅
+
+                                    </span>
+
+
+
+
+
+                                    <div>
+
+
+
+                                        <small>
+
+                                            Leaving Date
+
+                                        </small>
+
+
+
+
+
+                                        <strong>
+
+
+
+                                            ${
+
+                                                outing.outing_date ||
+
+                                                "Not provided"
+
+                                            }
+
+
+
+                                        </strong>
+
+
+
+                                    </div>
+
+
+
+                                </div>
+
+
+
+
+
+
+
+                                <!-- EXPECTED RETURN -->
+
+
+
+                                <div class="wardenDetail">
+
+
+
+                                    <span class="detailIcon">
+
+                                        🕐
+
+                                    </span>
+
+
+
+
+
+                                    <div>
+
+
+
+                                        <small>
+
+                                            Expected Return
+
+                                        </small>
+
+
+
+
+
+                                        <strong>
+
+
+
+                                            ${
+
+                                                outing.expected_return_date ||
+
+                                                ""
+
+                                            }
+
+
+
+                                            <br>
+
+
+
+                                            ${
+
+                                                outing.expected_return ||
+
+                                                ""
+
+                                            }
+
+
+
+                                        </strong>
+
+
+
+                                    </div>
+
+
+
+                                </div>
+
+
+
+
+
+                            </div>
+
+
+
+<!-- ==================================
+     ACCEPT / REJECT ACTIONS
+=================================== -->
+<div class="outingActionButtons">
+    <button type="button" class="outingActionButton acceptOutingButton" onclick="approveOuting(${outing.outing_id})">
+        ✅ Accept
+    </button>
+    <button type="button" class="outingActionButton rejectOutingButton" onclick="rejectOuting(${outing.outing_id})">
+        ❌ Reject
+    </button>
+</div>
+
+<!-- ==================================
+
+     CALL BUTTONS
+
+=================================== -->
+
+
+
+<div class="currentContactButtons">
+
+
+
+    ${
+
+        outing.phone
+
+        ?
+
+        `
+
+            <a
+
+                href="tel:${outing.phone}"
+
+                class="currentCallButton studentCallButton"
+
+            >
+
+                📱 Call Student
+
+            </a>
+
+        `
+
+        :
+
+        `
+
+            <button
+
+                class="currentCallButton disabledCallButton"
+
+                disabled
+
+            >
+
+                📱 Student Phone Unavailable
+
+            </button>
+
+        `
+
+    }
+
+
+
+
+
+    ${
+
+        outing.parent_phone
+
+        ?
+
+        `
+
+            <a
+
+                href="tel:${outing.parent_phone}"
+
+                class="currentCallButton parentCallButton"
+
+            >
+
+                👨‍👩‍👧 Call Parent
+
+            </a>
+
+        `
+
+        :
+
+        `
+
+            <button
+
+                class="currentCallButton disabledCallButton"
+
+                disabled
+
+            >
+
+                👨‍👩‍👧 Parent Phone Unavailable
+
+            </button>
+
+        `
+
+    }
+
+
+
+</div>
+
+
+
+                         `;  
+
+
+
+
+
+
+
+                        container.appendChild(
+
+                            outingDiv
+
+                        );
+
+
+
+
+
+                    }
+
+                );
+
+
+
+
+
+            }
+
+
+
+
+
+            catch (error) {
+
+
+
+
+
+                console.log(
+
+                    "Pending outing error:",
+
+                    error
+
+                );
+
+
+
+
+
+                const container =
+
+                    document.getElementById(
+
+                        "outingRequests"
+
+                    );
+
+
+
+
+
+                const requestsCount =
+
+                    document.getElementById(
+
+                        "requestsCount"
+
+                    );
+
+
+
+
+
+                if (requestsCount) {
+
+
+
+                    requestsCount.textContent =
+
+                        "0";
+
+
+
+                }
+
+
+
+
+
+                container.innerHTML = `
+
+
+
+                    <div class="wardenMessage">
+
+
+
+                        <div class="wardenMessageIcon">
+
+                            ⚠️
+
+                        </div>
+
+
+
+                        <h2>
+
+                            Connection Error
+
+                        </h2>
+
+
+
+                        <p>
+
+                            Could not connect to the
+
+                            hostel outing server.
+
+                        </p>
+
+
+
+                    </div>
+
+
+
+                `;
+
+
+
+            }
+
+
+
+        }
+
+
+
+
+
+
+
+        /* ==========================================
+
+           APPROVE OUTING
+
+        =========================================== */
+
+
+
+        async function approveOuting(
+
+            outingId
+
+        ) {
+
+
+
+
+
+            try {
+
+
+
+
+
+                const response =
+
+                    await fetch(
+
+                        `http://localhost:5000/warden/outings/${outingId}/approve`,
+
+                        {
+
+
+
+                            method:
+
+                                "PUT",
+
+
+
+                            headers: {
+
+
+
+                                "Content-Type":
+
+                                    "application/json",
+
+
+
+                                "user-id":
+
+                                    user.id
+
+
+
+                            },
+
+
+
+                            body:
+
+                                JSON.stringify({
+
+
+
+                                    warden_id:
+
+                                        user.id
+
+
+
+                                })
+
+
+
+                        }
+
+                    );
+
+
+
+
+
+
+
+                const data =
+
+                    await response.json();
+
+
+
+
+
+
+
+                alert(
+
+                    data.message
+
+                );
+
+
+
+
+
+
+
+                if (
+
+                    data.success
+
+                ) {
+
+
+
+
+
+                    await loadOutings();
+
+
+
+                    await loadCurrentlyOutside();
+
+
+
+
+
+                }
+
+
+
+
+
+            }
+
+
+
+
+
+            catch (error) {
+
+
+
+
+
+                console.log(
+
+                    "Approve outing error:",
+
+                    error
+
+                );
+
+
+
+
+
+                alert(
+
+                    "Failed to approve outing."
+
+                );
+
+
+
+            }
+
+
+
+        }
+
+
+
+
+
+
+
+        /* ==========================================
+
+           REJECT OUTING
+
+        =========================================== */
+
+
+
+        async function rejectOuting(
+
+            outingId
+
+        ) {
+
+
+
+
+
+            const rejectionReason =
+
+                prompt(
+
+                    "Enter reason for rejecting this outing:"
+
+                );
+
+
+
+
+
+
+
+            if (
+
+                rejectionReason === null
+
+            ) {
+
+
+
+                return;
+
+
+
+            }
+
+
+
+
+
+
+
+            if (
+
+                rejectionReason.trim() === ""
+
+            ) {
+
+
+
+
+
+                alert(
+
+                    "Please enter a rejection reason."
+
+                );
+
+
+
+
+
+                return;
+
+
+
+            }
+
+
+
+
+
+
+
+            try {
+
+
+
+
+
+                const response =
+
+                    await fetch(
+
+                        `http://localhost:5000/warden/outings/${outingId}/reject`,
+
+                        {
+
+
+
+                            method:
+
+                                "PUT",
+
+
+
+                            headers: {
+
+
+
+                                "Content-Type":
+
+                                    "application/json",
+
+
+
+                                "user-id":
+
+                                    user.id
+
+
+
+                            },
+
+
+
+                            body:
+
+                                JSON.stringify({
+
+
+
+                                    warden_id:
+
+                                        user.id,
+
+
+
+                                    rejection_reason:
+
+                                        rejectionReason
+
+
+
+                                })
+
+
+
+                        }
+
+                    );
+
+
+
+
+
+
+
+                const data =
+
+                    await response.json();
+
+
+
+
+
+
+
+                alert(
+
+                    data.message
+
+                );
+
+
+
+
+
+
+
+                if (
+
+                    data.success
+
+                ) {
+
+
+
+
+
+                    await loadOutings();
+
+
+
+                    await loadCurrentlyOutside();
+
+
+
+
+
+                }
+
+
+
+
+
+            }
+
+
+
+
+
+            catch (error) {
+
+
+
+
+
+                console.log(
+
+                    "Reject outing error:",
+
+                    error
+
+                );
+
+
+
+
+
+                alert(
+
+                    "Failed to reject outing."
+
+                );
+
+
+
+            }
+
+
+
+        }
+
+
+
+
+
+
+
+        /* ==========================================
+
+           LOAD CURRENTLY OUTSIDE STUDENTS
+
+        =========================================== */
+
+
+
+        async function loadCurrentlyOutside() {
+
+
+
+
+
+            try {
+
+
+
+
+
+                const response =
+
+                    await fetch(
+
+                        "http://localhost:5000/warden/currently-outside",
+
+                        {
+
+
+
+                            headers: {
+
+
+
+                                "user-id":
+
+                                    user.id
+
+
+
+                            }
+
+
+
+                        }
+
+                    );
+
+
+
+
+
+
+
+                const data =
+
+                    await response.json();
+
+
+
+
+
+
+
+                const container =
+
+                    document.getElementById(
+
+                        "currentlyOutside"
+
+                    );
+
+
+
+
+
+
+
+                const currentCount =
+
+                    document.getElementById(
+
+                        "currentCount"
+
+                    );
+
+
+
+
+
+
+
+                /* ==================================
+
+                   UPDATE CURRENT COUNT
+
+                =================================== */
+
+
+
+                if (currentCount) {
+
+
+
+                    currentCount.textContent =
+
+                        data.success &&
+
+                        data.outings
+
+                            ? data.outings.length
+
+                            : 0;
+
+
+
+                }
+
+
+
+
+
+
+
+                /* ==================================
+
+                   SERVER ERROR
+
+                =================================== */
+
+
+
+                if (
+
+                    !data.success
+
+                ) {
+
+
+
+
+
+                    container.innerHTML = `
+
+
+
+                        <div class="wardenMessage">
+
+
+
+                            <div class="wardenMessageIcon">
+
+                                ⚠️
+
+                            </div>
+
+
+
+                            <h2>
+
+                                Unable to load students
+
+                            </h2>
+
+
+
+                            <p>
+
+                                ${
+
+                                    data.message ||
+
+                                    "Something went wrong."
+
+                                }
+
+                            </p>
+
+
+
+                        </div>
+
+
+
+                    `;
+
+
+
+
+
+                    return;
+
+
+
+                }
+
+
+
+
+
+
+
+                /* ==================================
+
+                   NO STUDENTS OUTSIDE
+
+                =================================== */
+
+
+
+                if (
+
+                    !data.outings ||
+
+                    data.outings.length === 0
+
+                ) {
+
+
+
+
+
+                    container.innerHTML = `
+
+
+
+                        <div class="wardenMessage">
+
+
+
+                            <div class="wardenMessageIcon">
+
+                                ✓
+
+                            </div>
+
+
+
+                            <h2>
+
+                                Everyone is inside
+
+                            </h2>
+
+
+
+                            <p>
+
+                                No local outing students are
+
+                                currently outside.
+
+                            </p>
+
+
+
+                        </div>
+
+
+
+                    `;
+
+
+
+
+
+                    return;
+
+
+
+                }
+
+
+
+
+
+
+
+                /* ==================================
+
+                   CLEAR OLD CARDS
+
+                =================================== */
+
+
+
+                container.innerHTML =
+
+                    "";
+
+
+
+
+
+
+
+                /* ==================================
+
+                   CREATE CURRENT OUTING CARDS
+
+                =================================== */
+
+
+
+                data.outings.forEach(
+
+                    function(outing) {
+
+
+
+
+
+                        const outingDiv =
+
+                            document.createElement(
+
+                                "div"
+
+                            );
+
+
+
+
+
+                        outingDiv.className =
+
+                            "wardenRequestCard";
+
+
+
+
+
+
+
+                        /* ==================================
+
+                           CARD
+
+                        =================================== */
+
+
+
+                        outingDiv.innerHTML = `
+
+
+
+
+
+                            <!-- CARD HEADER -->
+
+
+
+                            <div class="wardenCardHeader">
+
+
+
+
+
+                                <div class="studentInfo">
+
+
+
+
+
+                                    <div class="studentAvatar">
+
+                                        👤
+
+                                    </div>
+
+
+
+
+
+                                    <div>
+
+
+
+                                        <h3>
+
+
+
+                                            ${
+
+                                                outing.name ||
+
+                                                "Student"
+
+                                            }
+
+
+
+                                        </h3>
+
+
+
+
+
+                                        <p>
+
+
+
+                                            ${
+
+                                                outing.email ||
+
+                                                ""
+
+                                            }
+
+
+
+                                        </p>
+
+
+
+                                    </div>
+
+
+
+
+
+                                </div>
+
+
+
+
+
+
+
+                                <span class="pendingBadge">
+
+
+
+                                    🚨 CURRENTLY OUT
+
+
+
+                                </span>
+
+
+
+
+
+                            </div>
+
+
+
+
+
+
+
+                            <!-- OUTING DETAILS -->
+
+
+
+                            <div class="wardenDetails">
+
+
+
+
+
+                                <!-- DESTINATION -->
+
+
+
+                                <div class="wardenDetail">
+
+
+
+                                    <span class="detailIcon">
+
+                                        📍
+
+                                    </span>
+
+
+
+
+
+                                    <div>
+
+
+
+                                        <small>
+
+                                            Destination
+
+                                        </small>
+
+
+
+
+
+                                        <strong>
+
+
+
+                                            ${
+
+                                                outing.destination ||
+
+                                                "Not provided"
+
+                                            }
+
+
+
+                                        </strong>
+
+
+
+                                    </div>
+
+
+
+                                </div>
+
+
+
+
+
+
+
+                                <!-- OUT TIME -->
+
+
+
+                                <div class="wardenDetail">
+
+
+
+                                    <span class="detailIcon">
+
+                                        🚪
+
+                                    </span>
+
+
+
+
+
+                                    <div>
+
+
+
+                                        <small>
+
+                                            Went OUT
+
+                                        </small>
+
+
+
+
+
+                                        <strong>
+
+
+
+                                            ${
+
+                                                outing.actual_out_time ||
+
+                                                "Not available"
+
+                                            }
+
+
+
+                                        </strong>
+
+
+
+                                    </div>
+
+
+
+                                </div>
+
+
+
+
+
+
+
+                                <!-- EXPECTED RETURN -->
+
+
+
+                                <div class="wardenDetail">
+
+
+
+                                    <span class="detailIcon">
+
+                                        🕐
+
+                                    </span>
+
+
+
+
+
+                                    <div>
+
+
+
+                                        <small>
+
+                                            Expected Return
+
+                                        </small>
+
+
+
+
+
+                                        <strong>
+
+
+
+                                            ${
+
+                                                outing.expected_return_date ||
+
+                                                ""
+
+                                            }
+
+
+
+                                            <br>
+
+
+
+                                            ${
+
+                                                outing.expected_return ||
+
+                                                ""
+
+                                            }
+
+
+
+                                        </strong>
+
+
+
+                                    </div>
+
+
+
+                                </div>
+
+
+
+
+
+
+
+                                <!-- REASON -->
+
+
+
+                                <div class="wardenDetail">
+
+
+
+                                    <span class="detailIcon">
+
+                                        📝
+
+                                    </span>
+
+
+
+
+
+                                    <div>
+
+
+
+                                        <small>
+
+                                            Reason
+
+                                        </small>
+
+
+
+
+
+                                        <strong>
+
+
+
+                                            ${
+
+                                                outing.reason ||
+
+                                                "Not provided"
+
+                                            }
+
+
+
+                                        </strong>
+
+
+
+                                    </div>
+
+
+
+                                </div>
+
+
+
+
+
+                            </div>
+
+
+
+<!-- ==================================
+
+     CALL BUTTONS
+
+=================================== -->
+
+
+
+<div class="currentContactButtons">
+
+
+
+    ${
+
+        outing.phone
+
+        ?
+
+        `
+
+            <a
+
+                href="tel:${outing.phone}"
+
+                class="currentCallButton studentCallButton"
+
+            >
+
+                📱 Call Student
+
+            </a>
+
+        `
+
+        :
+
+        `
+
+            <button
+
+                class="currentCallButton disabledCallButton"
+
+                disabled
+
+            >
+
+                📱 Student Phone Unavailable
+
+            </button>
+
+        `
+
+    }
+
+
+
+    ${
+
+        outing.parent_phone
+
+        ?
+
+        `
+
+            <a
+
+                href="tel:${outing.parent_phone}"
+
+                class="currentCallButton parentCallButton"
+
+            >
+
+                👨‍👩‍👧 Call Parent
+
+            </a>
+
+        `
+
+        :
+
+        `
+
+            <button
+
+                class="currentCallButton disabledCallButton"
+
+                disabled
+
+            >
+
+                👨‍👩‍👧 Parent Phone Unavailable
+
+            </button>
+
+        `
+
+    }
+
+
+
+</div>
+
+
+
+                        `;
+
+                        container.appendChild(
+
+                            outingDiv
+
+                        );
+
+
+
+
+
+                    }
+
+                );
+
+
+
+
+
+            }
+
+
+
+
+
+            catch (error) {
+
+
+
+
+
+                console.log(
+
+                    "Currently outside error:",
+
+                    error
+
+                );
+
+
+
+
+
+                const container =
+
+                    document.getElementById(
+
+                        "currentlyOutside"
+
+                    );
+
+
+
+
+
+                const currentCount =
+
+                    document.getElementById(
+
+                        "currentCount"
+
+                    );
+
+
+
+
+
+                if (currentCount) {
+
+
+
+                    currentCount.textContent =
+
+                        "0";
+
+
+
+                }
+
+
+
+
+
+                container.innerHTML = `
+
+
+
+                    <div class="wardenMessage">
+
+
+
+                        <div class="wardenMessageIcon">
+
+                            ⚠️
+
+                        </div>
+
+
+
+                        <h2>
+
+                            Connection Error
+
+                        </h2>
+
+
+
+                        <p>
+
+                            Could not connect to the
+
+                            hostel outing server.
+
+                        </p>
+
+
+
+                    </div>
+
+
+
+                `;
+
+
+
+            }
+
+
+
+        }
+
+
+
+
+
+
+
+        /* ==========================================
+
+           INITIAL PAGE LOAD
+
+        =========================================== */
+
+
+
+        loadOutings();
+
+
+
+        loadCurrentlyOutside();
+
+
+
+
+
+        /*
+
+            Refresh current outings every 30 seconds.
+
+
+
+            This means when Security marks someone IN,
+
+            the Warden page will update automatically
+
+            without needing a manual refresh.
+
+        */
+
+
+
+        setInterval(
+
+            function() {
+
+
+
+                loadCurrentlyOutside();
+
+
+
+                loadOutings();
+
+
+
+            },
+
+            30000
+
+        );
+
+
+
+
+
+    </script>
+
+
+
+
+
+</body>
+
+
+
+</html>

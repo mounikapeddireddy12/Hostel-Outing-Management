@@ -1,0 +1,861 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security Portal</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/html5-qrcode"></script>
+
+    <style>
+        :root {
+            --ink: #172033;
+            --muted: #68758a;
+            --line: #e4e9f2;
+            --primary: #2447a8;
+            --primary-dark: #183580;
+            --green: #147d4a;
+            --red: #bd2d3a;
+            --shadow: 0 18px 50px rgba(26,43,79,.09);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body.securityPage {
+            margin: 0;
+            min-height: 100vh;
+            color: var(--ink);
+            background: radial-gradient(circle at 8% 0%,rgba(71,115,226,.12),transparent 28rem),linear-gradient(180deg,#f7f9fe,#eef2f9);
+            font-family: Inter,"Segoe UI",Arial,sans-serif;
+        }
+
+        .securityContainer {
+            width: min(1120px,calc(100% - 40px));
+            margin: 0 auto;
+            padding: 36px 0 56px;
+        }
+
+        .securityHeader {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            margin-bottom: 24px;
+            padding: 28px 32px;
+            border: 1px solid rgba(222,229,241,.9);
+            border-radius: 24px;
+            background: rgba(255,255,255,.95);
+            box-shadow: var(--shadow);
+        }
+
+        .pageLabel {
+            margin: 0 0 10px;
+            color: var(--primary);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: .17em;
+        }
+
+        .securityHeader h1 {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 0;
+            font-size: clamp(28px,4vw,40px);
+            line-height: 1.2;
+        }
+
+        .securityHeader h1 span {
+            font-size: .75em;
+        }
+
+        .securityHeader > div:first-child > p:last-child {
+            max-width: 610px;
+            margin: 12px 0 0;
+            color: var(--muted);
+            font-size: 15px;
+            line-height: 1.65;
+        }
+
+        .securityBadge {
+            flex-shrink: 0;
+            padding: 12px 16px;
+            border: 1px solid #d8e4ff;
+            border-radius: 999px;
+            background: #f0f5ff;
+            color: #21439b;
+            font-size: 13px;
+            font-weight: 750;
+            white-space: nowrap;
+        }
+
+        .securityScannerCard {
+            min-width: 0;
+            padding: 30px;
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            background: #fff;
+            box-shadow: var(--shadow);
+        }
+
+        .scannerHeader {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            margin-bottom: 22px;
+        }
+
+        .scannerHeader h2 {
+            margin: 0;
+            font-size: 22px;
+        }
+
+        .scannerHeader p {
+            margin: 8px 0 0;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.55;
+        }
+
+        .scannerIcon {
+            display: grid;
+            width: 56px;
+            height: 56px;
+            flex-shrink: 0;
+            place-items: center;
+            border-radius: 17px;
+            background: #edf3ff;
+            font-size: 27px;
+        }
+
+        #reader {
+            width: min(100%,560px) !important;
+            max-width: 100%;
+            margin: 0 auto;
+            overflow: hidden;
+            border: 1px solid var(--line) !important;
+            border-radius: 18px;
+            background: #fbfcff;
+            color: var(--ink);
+        }
+
+        #reader video {
+            max-width: 100%;
+            border-radius: 12px;
+            object-fit: cover;
+        }
+
+        #reader img {
+            display: inline-block;
+        }
+
+        #reader button {
+            margin: 6px 4px;
+            padding: 10px 14px;
+            border: 0;
+            border-radius: 10px;
+            background: var(--primary);
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        #reader select {
+            max-width: 100%;
+            padding: 9px 10px;
+            border: 1px solid #d8dfec;
+            border-radius: 9px;
+            background: white;
+        }
+
+        #reader a {
+            color: var(--primary);
+        }
+
+        .scannerHint {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            max-width: 560px;
+            margin: 16px auto 0;
+            padding: 13px 15px;
+            border: 1px solid #e2eaff;
+            border-radius: 12px;
+            background: #f5f8ff;
+            color: #53627b;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .scannerHint span {
+            flex-shrink: 0;
+        }
+
+        .simulateArea {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            justify-content: center;
+            margin-top: 22px;
+            padding-top: 22px;
+            border-top: 1px solid #edf0f6;
+            flex-wrap: wrap;
+        }
+
+        .simulateArea input {
+            width: min(100%,370px);
+            min-width: 0;
+            padding: 13px 15px;
+            border: 1px solid #d9e0ed;
+            border-radius: 11px;
+            outline: none;
+            background: #fff;
+            color: var(--ink);
+            font-size: 14px;
+        }
+
+        .simulateArea input:focus {
+            border-color: #6686df;
+            box-shadow: 0 0 0 4px rgba(65,102,202,.12);
+        }
+
+        .simulateButton {
+            padding: 13px 17px;
+            border: 0;
+            border-radius: 11px;
+            background: var(--primary);
+            color: #fff;
+            font-size: 14px;
+            font-weight: 750;
+            cursor: pointer;
+        }
+
+        .simulateButton:hover {
+            background: var(--primary-dark);
+        }
+
+        .securityResult {
+            width: 100%;
+            min-width: 0;
+            margin-top: 24px;
+        }
+
+        .studentVerificationCard,
+        .securityLoading,
+        .securityDenied {
+            width: 100%;
+            min-width: 0;
+            padding: 26px;
+            border: 1px solid var(--line);
+            border-radius: 22px;
+            background: #fff;
+            box-shadow: var(--shadow);
+        }
+
+        .verificationTop {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+            padding-bottom: 22px;
+            border-bottom: 1px solid #edf0f6;
+        }
+
+        .verificationTop h2 {
+            margin: 0 0 7px;
+            font-size: 26px;
+            overflow-wrap: anywhere;
+        }
+
+        .verificationTop p:not(.pageLabel) {
+            margin: 0;
+            color: var(--muted);
+            overflow-wrap: anywhere;
+        }
+
+        .statusBadge {
+            flex-shrink: 0;
+            padding: 9px 13px;
+            border: 1px solid #dce6ff;
+            border-radius: 999px;
+            background: #eff4ff;
+            color: #2348a6;
+            font-size: 12px;
+            font-weight: 850;
+            letter-spacing: .04em;
+        }
+
+        .outingTypeBadge {
+            display: inline-flex;
+            margin: 18px 0;
+            padding: 9px 13px;
+            border-radius: 10px;
+            background: #f1f4fa;
+            color: #394760;
+            font-size: 13px;
+            font-weight: 750;
+        }
+
+        .securityInfoGrid {
+            display: grid;
+            grid-template-columns: repeat(2,minmax(0,1fr));
+            gap: 12px;
+            width: 100%;
+        }
+
+        .securityInfo {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            min-width: 0;
+            padding: 16px;
+            border: 1px solid #e8edf5;
+            border-radius: 14px;
+            background: #fbfcff;
+        }
+
+        .securityInfo > span {
+            display: grid;
+            width: 36px;
+            height: 36px;
+            flex-shrink: 0;
+            place-items: center;
+            border-radius: 10px;
+            background: #edf2ff;
+            font-size: 17px;
+        }
+
+        .securityInfo > div {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .securityInfo small {
+            display: block;
+            margin-bottom: 6px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .securityInfo strong {
+            display: block;
+            color: var(--ink);
+            font-size: 14px;
+            line-height: 1.55;
+            overflow-wrap: anywhere;
+            word-break: normal;
+        }
+
+        .securityActionArea {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #edf0f6;
+        }
+
+        .securityActionButton {
+            width: 100%;
+            min-height: 52px;
+            padding: 14px 18px;
+            border: 0;
+            border-radius: 13px;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .outButton {
+            background: #e3f7eb;
+            color: #146c3d;
+        }
+
+        .outButton:hover {
+            background: #cef0dc;
+        }
+
+        .inButton {
+            background: #e8efff;
+            color: #2447a8;
+        }
+
+        .inButton:hover {
+            background: #d6e2ff;
+        }
+
+        .actionHint {
+            margin: 12px 0 0;
+            color: var(--muted);
+            text-align: center;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .completedMessage,
+        .notApprovedMessage {
+            padding: 16px;
+            border-radius: 12px;
+            font-weight: 750;
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        .completedMessage {
+            background: #e7f8ee;
+            color: #176b40;
+        }
+
+        .notApprovedMessage {
+            background: #fff3e7;
+            color: #97551b;
+        }
+
+        .securityLoading,
+        .securityDenied {
+            text-align: center;
+        }
+
+        .loadingIcon,
+        .resultIcon {
+            margin-bottom: 12px;
+            font-size: 34px;
+        }
+
+        .securityLoading h3,
+        .securityDenied h2 {
+            margin: 0 0 10px;
+        }
+
+        .securityLoading p,
+        .securityDenied p {
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        @media (max-width:700px) {
+            .securityContainer {
+                width: calc(100% - 24px);
+                padding: 18px 0 32px;
+            }
+
+            .securityHeader {
+                align-items: flex-start;
+                flex-direction: column;
+                padding: 22px;
+                border-radius: 18px;
+            }
+
+            .securityBadge {
+                white-space: normal;
+            }
+
+            .securityScannerCard {
+                padding: 18px;
+                border-radius: 18px;
+            }
+
+            .studentVerificationCard,
+            .securityLoading,
+            .securityDenied {
+                padding: 18px;
+                border-radius: 18px;
+            }
+
+            .securityInfoGrid {
+                grid-template-columns: minmax(0,1fr);
+            }
+
+            .verificationTop h2 {
+                font-size: 22px;
+            }
+
+            .statusBadge {
+                font-size: 11px;
+            }
+        }
+
+        @media (max-width:420px) {
+            .securityHeader h1 {
+                font-size: 27px;
+            }
+
+            .scannerHeader h2 {
+                font-size: 19px;
+            }
+
+            .verificationTop {
+                flex-direction: column;
+            }
+
+            .securityBadge {
+                align-self: flex-start;
+            }
+
+            .simulateArea {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .simulateArea input,
+            .simulateButton {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body class="securityPage">
+    <div class="securityContainer">
+        <header class="securityHeader">
+            <div>
+                <p class="pageLabel">SECURITY PORTAL</p>
+                <h1>QR Verification <span>🛡️</span></h1>
+                <p>Scan a student's permanent QR code to verify their current outing permission.</p>
+            </div>
+            <div class="securityBadge">🔐 Secure Verification</div>
+        </header>
+
+        <section class="securityScannerCard">
+            <div class="scannerHeader">
+                <div>
+                    <h2>Scan Student QR</h2>
+                    <p>Ask the student to show their permanent QR code.</p>
+                </div>
+                <div class="scannerIcon">📷</div>
+            </div>
+
+            <div id="reader"></div>
+
+            <div class="scannerHint">
+                <span>💡</span>
+                <div>Scan the student's permanent QR to check their current outing status.</div>
+            </div>
+
+            <div class="simulateArea">
+                <input type="text" id="testQrToken" placeholder="Enter QR token (e.g. QR_STUDENT_002)">
+                <button type="button" class="simulateButton" onclick="simulateScan()">🧪 Simulate QR Scan</button>
+            </div>
+        </section>
+
+        <section id="scanResult" class="securityResult" style="display:none;"></section>
+    </div>
+
+    <script>
+        /* CHECK SECURITY LOGIN */
+        const user = JSON.parse(localStorage.getItem("user"));
+
+        if (!user || user.role !== "security") {
+            alert("Access denied. Security login required.");
+            window.location.href = "index.html";
+        }
+
+        /* QR SCANNER */
+        let currentQrToken = "";
+
+        function onScanSuccess(decodedText, decodedResult) {
+            console.log("QR Scanned:", decodedText);
+            currentQrToken = decodedText;
+            scanStudent(decodedText);
+        }
+
+        function onScanFailure(error) {
+            // Ignore failed scans while camera searches.
+        }
+
+        const scanner = new Html5QrcodeScanner(
+            "reader",
+            {
+                fps: 10,
+                qrbox: 250
+            }
+        );
+
+        scanner.render(onScanSuccess, onScanFailure);
+
+        /* TEMPORARY LAPTOP TESTING */
+        function simulateScan() {
+            const qrToken = document.getElementById("testQrToken").value.trim();
+
+            if (qrToken === "") {
+                alert("Enter a QR token first.");
+                return;
+            }
+
+            currentQrToken = qrToken;
+            scanStudent(qrToken);
+        }
+
+        /* SCAN STUDENT */
+        async function scanStudent(qrToken) {
+            const resultBox = document.getElementById("scanResult");
+            resultBox.style.display = "block";
+
+            resultBox.innerHTML = `
+                <div class="securityLoading">
+                    <div class="loadingIcon">🔍</div>
+                    <h3>Verifying QR...</h3>
+                    <p>Checking student's outing permission.</p>
+                </div>
+            `;
+
+            try {
+                const response = await fetch(
+                    `http://localhost:5000/security/scan/${encodeURIComponent(qrToken)}`,
+                    {
+                        headers: {
+                            "user-id": user.id
+                        }
+                    }
+                );
+
+                const data = await response.json();
+                console.log(data);
+
+                if (!response.ok || !data.success) {
+                    resultBox.innerHTML = `
+                        <div class="securityDenied">
+                            <div class="resultIcon">❌</div>
+                            <h2>Verification Failed</h2>
+                            <p>${escapeHtml(data.message || "Unable to verify this QR code.")}</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                displayStudent(data.student);
+            } catch (error) {
+                console.log("Scan error:", error);
+
+                resultBox.innerHTML = `
+                    <div class="securityDenied">
+                        <div class="resultIcon">⚠️</div>
+                        <h2>Connection Error</h2>
+                        <p>Unable to connect to the security server. Please check that the backend is running.</p>
+                    </div>
+                `;
+            }
+        }
+
+        /* SAFE DISPLAY OF SERVER TEXT */
+        function escapeHtml(value) {
+            return String(value ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        /* FORMAT DATES AND TIMES FOR DISPLAY */
+        function formatDate(value) {
+            if (!value) return "Not provided";
+
+            const text = String(value).trim();
+
+            // Convert ISO timestamps to the Indian time zone.
+            if (text.includes("T")) {
+                const date = new Date(text);
+
+                if (Number.isNaN(date.getTime())) {
+                    return text;
+                }
+
+                return date.toLocaleDateString("en-IN", {
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric",
+                    timeZone: "Asia/Kolkata"
+                });
+            }
+
+            // Format date-only values without shifting the date.
+            const match = text.match(/^(\d{4})-(\d{2})-(\d{2})/);
+
+            if (match) {
+                return `${match[3]}-${match[2]}-${match[1]}`;
+            }
+
+            return text;
+        }
+
+        function formatTime(value) {
+            if (!value) return "Not provided";
+
+            const text = String(value).trim();
+            const match = text.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
+
+            if (!match) return text;
+
+            let hours = Number(match[1]);
+            const minutes = match[2];
+            const period = hours >= 12 ? "PM" : "AM";
+
+            hours = hours % 12 || 12;
+
+            return `${hours}:${minutes} ${period}`;
+        }
+
+        /* DISPLAY STUDENT */
+        function displayStudent(student) {
+            const resultBox = document.getElementById("scanResult");
+
+            const outingType = student.outing_type === "HOME"
+                ? "🏠 Home Outing"
+                : "📍 Local Outing";
+
+            const locationLabel = student.outing_type === "HOME"
+                ? "Home Address"
+                : "Destination";
+
+            const locationValue = student.outing_type === "HOME"
+                ? (student.home_address || "Not provided")
+                : (student.destination || "Not provided");
+
+            let actionButton = "";
+
+            if (student.status === "APPROVED") {
+                actionButton = `
+                    <button type="button" class="securityActionButton outButton"
+                        onclick="confirmOut(${Number(student.outing_id)})">
+                        🚪 Confirm OUT
+                    </button>
+                    <p class="actionHint">Warden approved this outing. Student is allowed to leave.</p>
+                `;
+            } else if (student.status === "OUT") {
+                actionButton = `
+                    <button type="button" class="securityActionButton inButton"
+                        onclick="confirmIn(${Number(student.outing_id)})">
+                        🏫 Confirm IN
+                    </button>
+                    <p class="actionHint">Student is currently OUT. Confirm when they return.</p>
+                `;
+            } else if (student.status === "COMPLETED") {
+                actionButton = `<div class="completedMessage">✅ Outing already completed.</div>`;
+            } else {
+                actionButton = `
+                    <div class="notApprovedMessage">
+                        🔒 Student does not currently have permission to go OUT.
+                    </div>
+                `;
+            }
+
+            resultBox.innerHTML = `
+                <div class="studentVerificationCard">
+                    <div class="verificationTop">
+                        <div>
+                            <p class="pageLabel">STUDENT VERIFIED</p>
+                            <h2>${escapeHtml(student.name)}</h2>
+                            <p>${escapeHtml(student.email)}</p>
+                        </div>
+                        <div class="statusBadge">${escapeHtml(student.status)}</div>
+                    </div>
+
+                    <div class="outingTypeBadge">${outingType}</div>
+
+                    <div class="securityInfoGrid">
+                        <div class="securityInfo">
+                            <span>📍</span>
+                            <div>
+                                <small>${locationLabel}</small>
+                                <strong>${escapeHtml(locationValue)}</strong>
+                            </div>
+                        </div>
+
+                        <div class="securityInfo">
+                            <span>📝</span>
+                            <div>
+                                <small>Reason</small>
+                                <strong>${escapeHtml(student.reason || "Not provided")}</strong>
+                            </div>
+                        </div>
+
+                        <div class="securityInfo">
+                            <span>📅</span>
+                            <div>
+                                <small>Leaving Date</small>
+                                <strong>${escapeHtml(formatDate(student.outing_date))}</strong>
+                            </div>
+                        </div>
+
+                        <div class="securityInfo">
+                            <span>🕐</span>
+                            <div>
+                                <small>Expected Return</small>
+                                <strong>
+                                    ${escapeHtml(formatDate(student.expected_return_date || student.outing_date || "Not provided"))}
+                                    <br>
+                                    ${escapeHtml(formatTime(student.expected_return))}
+                                </strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="securityActionArea">${actionButton}</div>
+                </div>
+            `;
+        }
+
+        /* CONFIRM OUT */
+        async function confirmOut(outingId) {
+            if (!confirm("Confirm that this student is leaving the hostel now?")) {
+                return;
+            }
+
+            try {
+                const response = await fetch(
+                    `http://localhost:5000/security/out/${outingId}`,
+                    {
+                        method: "PUT",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "user-id": user.id
+                        }
+                    }
+                );
+
+                const data = await response.json();
+                alert(data.message || "OUT request processed.");
+
+                if (data.success && currentQrToken) {
+                    await scanStudent(currentQrToken);
+                }
+            } catch (error) {
+                console.log("Confirm OUT error:", error);
+                alert("Failed to confirm OUT. Please check the server.");
+            }
+        }
+
+        /* CONFIRM IN */
+        async function confirmIn(outingId) {
+            if (!confirm("Confirm that this student has returned to the hostel?")) {
+                return;
+            }
+
+            try {
+                const response = await fetch(
+                    `http://localhost:5000/security/in/${outingId}`,
+                    {
+                        method: "PUT",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "user-id": user.id
+                        }
+                    }
+                );
+
+                const data = await response.json();
+                alert(data.message || "IN request processed.");
+
+                if (data.success && currentQrToken) {
+                    await scanStudent(currentQrToken);
+                }
+            } catch (error) {
+                console.log("Confirm IN error:", error);
+                alert("Failed to confirm IN. Please check the server.");
+            }
+        }
+    </script>
+</body>
+</html>

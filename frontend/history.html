@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Outing History</title>
+
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+<body class="historyPage">
+
+    <div class="historyContainer">
+
+        <!-- HEADER -->
+
+        <header class="historyHeader">
+
+            <div>
+
+                <p class="pageLabel">
+                    STUDENT PORTAL
+                </p>
+
+                <h1>
+                    Outing History
+                </h1>
+
+                <p id="studentName">
+                    Your outing activity
+                </p>
+
+            </div>
+
+            <button
+                class="backDashboardButton"
+                onclick="window.location.href='student.html'"
+            >
+                ← Dashboard
+            </button>
+
+        </header>
+
+
+        <!-- HISTORY -->
+
+        <main>
+
+            <div
+                id="outingHistory"
+                class="outingHistoryGrid"
+            ></div>
+
+        </main>
+
+    </div>
+
+
+    <script>
+
+        // Get logged-in user
+
+        const user =
+            JSON.parse(
+                localStorage.getItem("user")
+            );
+
+
+        if (!user) {
+
+            alert("Please login first.");
+
+            window.location.href =
+                "index.html";
+
+        }
+
+
+        if (user) {
+
+            document.getElementById(
+                "studentName"
+            ).innerText =
+                "Welcome back, " + user.name;
+
+        }
+
+
+        // Load outing history
+
+        async function loadOutingHistory() {
+
+            try {
+
+                const response =
+                    await fetch(
+                        `http://localhost:5000/student/outings/${user.id}`
+                    );
+
+
+                const data =
+                    await response.json();
+
+
+                const container =
+                    document.getElementById(
+                        "outingHistory"
+                    );
+
+
+                if (!data.success) {
+
+                    container.innerHTML = `
+
+                        <div class="historyMessage errorMessage">
+
+                            <div class="messageIcon">
+                                ⚠️
+                            </div>
+
+                            <h2>
+                                Unable to load history
+                            </h2>
+
+                            <p>
+                                Something went wrong while
+                                fetching your outing history.
+                            </p>
+
+                        </div>
+
+                    `;
+
+                    return;
+
+                }
+
+
+                if (data.outings.length === 0) {
+
+                    container.innerHTML = `
+
+                        <div class="historyMessage">
+
+                            <div class="messageIcon">
+                                📋
+                            </div>
+
+                            <h2>
+                                No outings yet
+                            </h2>
+
+                            <p>
+                                Your outing requests will
+                                appear here once you submit one.
+                            </p>
+
+                        </div>
+
+                    `;
+
+                    return;
+
+                }
+
+
+                container.innerHTML = "";
+
+
+                data.outings.forEach(
+                    function(outing) {
+
+                        const outingDiv =
+                            document.createElement(
+                                "div"
+                            );
+
+
+                        // Status class
+
+                        const statusClass =
+                            outing.status
+                                .toLowerCase()
+                                .replace(
+                                    "_",
+                                    "-"
+                                );
+
+
+                        // Status icon
+
+                        let statusIcon = "⏳";
+
+                        if (
+                            outing.status ===
+                            "APPROVED"
+                        ) {
+                            statusIcon = "✓";
+                        }
+
+                        else if (
+                            outing.status ===
+                            "REJECTED"
+                        ) {
+                            statusIcon = "✕";
+                        }
+
+                        else if (
+                            outing.status ===
+                            "OUT"
+                        ) {
+                            statusIcon = "🚪";
+                        }
+
+                        else if (
+                            outing.status ===
+                            "COMPLETED"
+                        ) {
+                            statusIcon = "✓";
+                        }
+
+
+                        outingDiv.className =
+                            "outingHistoryCard";
+
+
+                        const isHome = outing.outing_type === "HOME";
+                        const typeIcon = isHome ? "🏠" : "📍";
+                        const typeLabel = isHome ? "HOME OUTING" : "LOCAL OUTING";
+                        const locationLabel = isHome ? "Home Address" : "Destination";
+                        const locationValue = isHome ? (outing.home_address || "Not provided") : (outing.destination || "Not provided");
+
+                        outingDiv.innerHTML = `
+
+                            <div class="historyCardHeader">
+                                <div class="destinationSection">
+                                    <div class="destinationIcon">${typeIcon}</div>
+                                    <div>
+                                        <h2>${locationValue}</h2>
+                                        <p>${typeLabel} • Outing #${outing.outing_id}</p>
+                                    </div>
+                                </div>
+
+                                <div class="statusBadge ${statusClass}">
+                                    <span>${statusIcon}</span>
+                                    ${outing.status}
+                                </div>
+                            </div>
+
+                            <div class="outingInfoGrid">
+                                <div class="infoItem">
+                                    <span class="infoIcon">${typeIcon}</span>
+                                    <div><small>Outing Type</small><strong>${typeLabel}</strong></div>
+                                </div>
+
+                                <div class="infoItem">
+                                    <span class="infoIcon">📍</span>
+                                    <div><small>${locationLabel}</small><strong>${locationValue}</strong></div>
+                                </div>
+
+                                <div class="infoItem">
+                                    <span class="infoIcon">📝</span>
+                                    <div><small>Reason</small><strong>${outing.reason}</strong></div>
+                                </div>
+
+                                <div class="infoItem">
+                                    <span class="infoIcon">📅</span>
+                                    <div><small>Leaving Date</small><strong>${outing.outing_date}</strong></div>
+                                </div>
+
+                                <div class="infoItem">
+                                    <span class="infoIcon">📅</span>
+                                    <div><small>Expected Return Date</small><strong>${outing.expected_return_date || "Not provided"}</strong></div>
+                                </div>
+
+                                <div class="infoItem">
+                                    <span class="infoIcon">🕐</span>
+                                    <div><small>Expected Return Time</small><strong>${outing.expected_return || "Not provided"}</strong></div>
+                                </div>
+                            </div>
+
+                            ${outing.actual_out_time || outing.actual_in_time ? `
+                                <div class="timeSection">
+                                    <div class="timeTitle"><span>🕐</span> Outing Timeline</div>
+                                    <div class="timeLine">
+                                        <div class="timeItem">
+                                            <div class="timelineDot outDot"></div>
+                                            <div><small>Actual OUT</small><strong>${outing.actual_out_time || "Not recorded"}</strong></div>
+                                        </div>
+                                        <div class="timelineLine"></div>
+                                        <div class="timeItem">
+                                            <div class="timelineDot inDot"></div>
+                                            <div><small>Actual IN</small><strong>${outing.actual_in_time || "Not recorded"}</strong></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            ` : ""}
+
+                            ${outing.rejection_reason ? `
+                                <div class="rejectionBox">
+                                    <div class="rejectionIcon">⚠️</div>
+                                    <div><strong>Rejection Reason</strong><p>${outing.rejection_reason}</p></div>
+                                </div>
+                            ` : ""}
+
+                            ${outing.status === "COMPLETED" ? `
+                                <div class="completedMessage"><span>✓</span> Outing completed successfully</div>
+                            ` : ""}
+
+                        `;
+
+                        container.appendChild(
+                            outingDiv
+                        );
+
+                    }
+                );
+
+
+            }
+
+            catch (error) {
+
+                console.log(
+                    "History error:",
+                    error
+                );
+
+            }
+
+        }
+
+
+        loadOutingHistory();
+
+    </script>
+
+</body>
+
+</html>

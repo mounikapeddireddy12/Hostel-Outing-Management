@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Permanent QR</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <!-- QR Code Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+</head>
+
+<body class="qrPage">
+
+    <div class="qrContainer">
+
+        <!-- HEADER -->
+
+        <header class="qrHeader">
+
+            <div>
+
+                <p class="pageLabel">
+                    STUDENT PORTAL
+                </p>
+
+                <h1>
+                    My Permanent QR
+                </h1>
+
+                <p>
+                    Your digital hostel identity
+                </p>
+
+            </div>
+
+            <button
+                class="backDashboardButton"
+                onclick="window.location.href='student.html'"
+            >
+                ← Dashboard
+            </button>
+
+        </header>
+
+
+        <!-- QR CARD -->
+
+        <main class="qrCard">
+
+            <div class="qrCardTop">
+
+                <div class="qrIdentity">
+
+                    <div class="qrAvatar">
+                        👤
+                    </div>
+
+                    <div>
+
+                        <small>
+                            STUDENT
+                        </small>
+
+                        <h2 id="studentName">
+                            Student
+                        </h2>
+
+                    </div>
+
+                </div>
+
+
+                <div class="permanentBadge">
+                    🔒 Permanent
+                </div>
+
+            </div>
+
+
+            <!-- QR -->
+
+            <div class="qrDisplay">
+
+                <div id="qrCode"></div>
+
+            </div>
+
+
+            <!-- INFO -->
+
+            <div class="qrInfo">
+
+                <div class="qrInfoIcon">
+                    🔳
+                </div>
+
+                <div>
+
+                    <h3>
+                        Your permanent QR code
+                    </h3>
+
+                    <p>
+                        This QR code is permanently linked
+                        to your student account and is used
+                        by security for OUT and IN verification.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- HOW IT WORKS -->
+
+            <div class="qrSteps">
+
+                <div class="qrStep">
+
+                    <div class="stepNumber">
+                        01
+                    </div>
+
+                    <div>
+
+                        <strong>
+                            Show QR
+                        </strong>
+
+                        <p>
+                            Present your QR to security.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="qrStep">
+
+                    <div class="stepNumber">
+                        02
+                    </div>
+
+                    <div>
+
+                        <strong>
+                            Scan
+                        </strong>
+
+                        <p>
+                            Security scans your QR.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="qrStep">
+
+                    <div class="stepNumber">
+                        03
+                    </div>
+
+                    <div>
+
+                        <strong>
+                            Verify
+                        </strong>
+
+                        <p>
+                            Your outing is verified.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="qrSecurityNote">
+
+                🔒 Keep your QR code private and use it
+                only for hostel verification.
+
+            </div>
+
+        </main>
+
+    </div>
+
+
+    <script>
+
+        // Get logged-in user
+
+        const user =
+            JSON.parse(
+                localStorage.getItem("user")
+            );
+
+
+        if (!user) {
+
+            alert("Please login first.");
+
+            window.location.href =
+                "index.html";
+
+        }
+
+
+        if (user) {
+
+            // Display student name
+
+            document.getElementById(
+                "studentName"
+            ).innerText =
+                user.name;
+
+
+            // Generate permanent QR
+
+            new QRCode(
+
+                document.getElementById(
+                    "qrCode"
+                ),
+
+                {
+
+                    text:
+                        user.qr_token,
+
+                    width:
+                        250,
+
+                    height:
+                        250
+
+                }
+
+            );
+
+        }
+
+    </script>
+
+</body>
+
+</html>

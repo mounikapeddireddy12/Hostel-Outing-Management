@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Student Registration</title>
+
+    <link
+        rel="stylesheet"
+        href="style.css"
+    >
+
+</head>
+
+
+<body class="loginPage">
+
+
+    <div class="loginContainer">
+
+
+        <!-- LEFT SIDE -->
+
+        <div class="loginBrand">
+
+            <div class="brandLogo">
+                🏫
+            </div>
+
+            <h1>
+                Hostel <span>Outing</span>
+            </h1>
+
+            <p class="brandSubtitle">
+                Management System
+            </p>
+
+            <p class="brandDescription">
+
+                Create your student account to request
+                outings, track approvals and use your
+                permanent QR for hostel entry verification.
+
+            </p>
+
+
+            <div class="featureList">
+
+                <div class="featureItem">
+                    <span>✓</span>
+                    Easy outing requests
+                </div>
+
+                <div class="featureItem">
+                    <span>✓</span>
+                    Warden approval system
+                </div>
+
+                <div class="featureItem">
+                    <span>✓</span>
+                    Secure permanent QR
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- REGISTRATION CARD -->
+
+        <div class="loginCard">
+
+
+            <div class="loginHeader">
+
+                <h2>
+                    Create Account ✨
+                </h2>
+
+                <p>
+                    Register as a student
+                </p>
+
+            </div>
+
+
+
+            <form id="registerForm">
+
+
+                <!-- NAME -->
+
+                <div class="inputGroup">
+
+                    <label for="name">
+                        Full Name
+                    </label>
+
+                    <input
+                        type="text"
+                        id="name"
+                        placeholder="Enter your full name"
+                        required
+                    >
+
+                </div>
+
+
+
+                <!-- EMAIL -->
+
+                <div class="inputGroup">
+
+                    <label for="email">
+                        Email Address
+                    </label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        placeholder="Enter your email"
+                        required
+                    >
+
+                </div>
+
+
+
+                <!-- STUDENT PHONE -->
+
+                <div class="inputGroup">
+
+                    <label for="phone">
+                        Student Phone Number
+                    </label>
+
+                    <input
+                        type="tel"
+                        id="phone"
+                        placeholder="Enter your phone number"
+                        required
+                    >
+
+                </div>
+
+
+
+                <!-- PASSWORD -->
+
+                <div class="inputGroup">
+
+                    <label for="password">
+                        Password
+                    </label>
+
+                    <input
+                        type="password"
+                        id="password"
+                        placeholder="Create a password"
+                        required
+                    >
+
+                </div>
+
+
+
+                <!-- PARENT PHONE -->
+
+                <div class="inputGroup">
+
+                    <label for="parentPhone">
+                        Parent / Guardian Phone
+                    </label>
+
+                    <input
+                        type="tel"
+                        id="parentPhone"
+                        placeholder="Enter parent or guardian phone"
+                        required
+                    >
+
+                </div>
+
+
+
+                <!-- REGISTER BUTTON -->
+
+                <button
+                    type="submit"
+                    class="loginButton"
+                >
+
+                    Create Account
+                    <span>→</span>
+
+                </button>
+
+
+            </form>
+
+
+
+            <!-- LOGIN LINK -->
+
+            <div class="registerLink">
+
+                Already have an account?
+
+                <a href="index.html">
+                    Sign in
+                </a>
+
+            </div>
+
+
+
+            <div class="loginFooter">
+
+                <span>🔒</span>
+
+                Secure student registration
+
+            </div>
+
+
+        </div>
+
+
+    </div>
+
+
+
+    <script>
+
+        const registerForm =
+            document.getElementById(
+                "registerForm"
+            );
+
+
+        registerForm.addEventListener(
+            "submit",
+            async function(event) {
+
+                event.preventDefault();
+
+
+                const name =
+                    document.getElementById(
+                        "name"
+                    ).value.trim();
+
+
+                const email =
+                    document.getElementById(
+                        "email"
+                    ).value.trim();
+
+
+                /* STUDENT PHONE */
+
+                const phone =
+                    document.getElementById(
+                        "phone"
+                    ).value.trim();
+
+
+                const password =
+                    document.getElementById(
+                        "password"
+                    ).value;
+
+
+                const parentPhone =
+                    document.getElementById(
+                        "parentPhone"
+                    ).value.trim();
+
+
+
+                try {
+
+
+                    const response =
+                        await fetch(
+                            "http://localhost:5000/register",
+                            {
+                                method: "POST",
+
+                                headers: {
+                                    "Content-Type":
+                                        "application/json"
+                                },
+
+                                body: JSON.stringify({
+
+                                    name: name,
+
+                                    email: email,
+
+                                    password: password,
+
+                                    phone: phone,
+
+                                    parent_phone:
+                                        parentPhone
+
+                                })
+
+                            }
+                        );
+
+
+                    const data =
+                        await response.json();
+
+
+                    alert(data.message);
+
+
+
+                    if (data.success) {
+
+                        window.location.href =
+                            "index.html";
+
+                    }
+
+
+                }
+
+                catch (error) {
+
+                    console.log(
+                        "Registration error:",
+                        error
+                    );
+
+                    alert(
+                        "Failed to connect to server."
+                    );
+
+                }
+
+            }
+        );
+
+    </script>
+
+
+</body>
+
+</html>

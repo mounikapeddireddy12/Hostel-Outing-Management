@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Dashboard</title>
+
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+    <div class="dashboard">
+
+        <!-- ================= SIDEBAR ================= -->
+
+        <aside class="sidebar">
+
+            <div class="logo">
+                🏫
+                <span>Hostel</span>
+            </div>
+
+            <p class="role">
+                Student Portal
+            </p>
+
+
+            <nav>
+
+                <button onclick="showSection('dashboardSection')">
+                    🏠 Dashboard
+                </button>
+
+                <button onclick="showSection('outingSection')">
+                    📝 Request Outing
+                </button>
+
+                <button onclick="window.location.href='history.html'">
+                    📋 Outing History
+                </button>
+
+                <button onclick="window.location.href='qr.html'">
+                    🔳 My QR
+                </button>
+
+            </nav>
+
+
+            <button class="logoutButton" onclick="logout()">
+                🚪 Logout
+            </button>
+
+        </aside>
+
+
+        <!-- ================= MAIN CONTENT ================= -->
+
+        <main class="mainContent">
+
+
+            <!-- TOP BAR -->
+
+            <header class="topBar">
+
+                <div>
+
+                    <h1>
+                        Student Dashboard
+                    </h1>
+
+                    <p id="welcomeMessage">
+                        Welcome 👋
+                    </p>
+
+                </div>
+
+                <div class="profileCircle">
+                    👤
+                </div>
+
+            </header>
+
+
+
+            <!-- ================= DASHBOARD SECTION ================= -->
+
+            <section id="dashboardSection">
+
+                <h2>
+                    Overview
+                </h2>
+
+
+                <div class="dashboardCards">
+
+                    <div class="dashboardCard">
+
+                        <div class="cardIcon">
+                            📝
+                        </div>
+
+                        <div>
+
+                            <h3>
+                                Request Outing
+                            </h3>
+
+                            <p>
+                                Submit a new outing request
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="dashboardCard">
+
+                        <div class="cardIcon">
+                            📋
+                        </div>
+
+                        <div>
+
+                            <h3>
+                                Outing History
+                            </h3>
+
+                            <p>
+                                View your previous outings
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="dashboardCard">
+
+                        <div class="cardIcon">
+                            🔳
+                        </div>
+
+                        <div>
+
+                            <h3>
+                                Permanent QR
+                            </h3>
+
+                            <p>
+                                Use your QR for hostel entry
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="welcomeCard">
+
+                    <h2>
+                        Welcome to Hostel Outing Management 👋
+                    </h2>
+
+                    <p>
+                        You can request outings, track their approval
+                        status and use your permanent QR code for
+                        OUT and IN verification.
+                    </p>
+
+                </div>
+
+            </section>
+
+
+
+            <!-- ================= OUTING SECTION ================= -->
+             <section id="outingSection" class="outingSection">
+
+    <div class="outingSectionHeader">
+
+        <p class="pageLabel">
+            OUTING REQUEST
+        </p>
+
+        <h2>
+            Request an Outing
+        </h2>
+
+        <p>
+            Choose the type of outing you want to request.
+        </p>
+
+    </div>
+
+
+    <!-- OUTING TYPE -->
+
+    <div class="outingTypeSelection">
+
+        <button
+            type="button"
+            class="outingTypeCard active"
+            id="localTypeButton"
+            onclick="selectOutingType('LOCAL')"
+        >
+
+            <span class="outingTypeIcon">
+                📍
+            </span>
+
+            <span>
+
+                <strong>
+                    Local Outing
+                </strong>
+
+                <small>
+                    Go somewhere nearby and return
+                    the same day.
+                </small>
+
+            </span>
+
+        </button>
+
+
+        <button
+            type="button"
+            class="outingTypeCard"
+            id="homeTypeButton"
+            onclick="selectOutingType('HOME')"
+        >
+
+            <span class="outingTypeIcon">
+                🏠
+            </span>
+
+            <span>
+
+                <strong>
+                    Home Outing
+                </strong>
+
+                <small>
+                    Stay at home for one or
+                    more days.
+                </small>
+
+            </span>
+
+        </button>
+
+    </div>
+
+
+    <!-- REQUEST FORM -->
+
+    <div class="outingFormCard">
+
+        <form id="outingForm">
+
+            <input
+                type="hidden"
+                id="outingType"
+                value="LOCAL"
+            >
+
+
+            <!-- DESTINATION / HOME ADDRESS -->
+
+            <div id="localFields">
+
+                <label for="destination">
+                    Destination
+                </label>
+
+                <input
+                    type="text"
+                    id="destination"
+                    placeholder="Where are you going?"
+                >
+
+            </div>
+
+
+            <div id="homeFields" style="display: none;">
+
+                <label for="homeAddress">
+                    Home Address
+                </label>
+
+                <textarea
+                    id="homeAddress"
+                    placeholder="Enter your home address"
+                    rows="3"
+                ></textarea>
+
+            </div>
+
+
+            <!-- REASON -->
+
+            <label for="reason">
+                Reason
+            </label>
+
+            <input
+                type="text"
+                id="reason"
+                placeholder="Why are you going?"
+                required
+            >
+
+
+            <!-- LEAVING DATE -->
+
+            <label for="outingDate">
+                Leaving Date
+            </label>
+
+            <input
+                type="date"
+                id="outingDate"
+                required
+            >
+
+
+            <!-- RETURN DATE -->
+
+            <div id="returnDateField">
+
+                <label for="expectedReturnDate">
+                    Expected Return Date
+                </label>
+
+                <input
+                    type="date"
+                    id="expectedReturnDate"
+                    required
+                >
+
+            </div>
+
+
+            <!-- RETURN TIME -->
+
+            <label for="expectedReturn">
+                Expected Return Time
+            </label>
+
+            <input
+                type="time"
+                id="expectedReturn"
+                required
+            >
+
+
+            <button
+                type="submit"
+                class="submitButton"
+            >
+                Submit Outing Request
+            </button>
+
+        </form>
+
+    </div>
+
+</section>
+
+           <script>
+        // =====================================
+        // GET LOGGED-IN USER
+        // =====================================
+         
+
+        const user =
+            JSON.parse(
+                localStorage.getItem("user")
+            );
+
+
+        if (!user) {
+
+            alert("Please login first.");
+
+            window.location.href =
+                "index.html";
+
+        }
+
+
+        if (user) {
+
+            document.getElementById(
+                "welcomeMessage"
+            ).innerText =
+                "Welcome, " + user.name + " 👋";
+
+        }
+
+
+
+        // =====================================
+        // SHOW SECTIONS
+        // =====================================
+
+        function showSection(sectionId) {
+
+            document.getElementById(
+                "dashboardSection"
+            ).style.display = "none";
+
+            document.getElementById(
+                "outingSection"
+            ).style.display = "none";
+
+
+            document.getElementById(
+                sectionId
+            ).style.display = "block";
+
+        }
+
+
+
+        // =====================================
+        // LOGOUT
+        // =====================================
+
+        function logout() {
+
+            localStorage.removeItem("user");
+
+            window.location.href =
+                "index.html";
+
+        }
+
+
+
+        // =====================================
+        // OUTING FORM
+        // =====================================
+const outingForm =
+    document.getElementById("outingForm");
+
+
+function selectOutingType(type) {
+
+    document.getElementById(
+        "outingType"
+    ).value = type;
+
+
+    const localButton =
+        document.getElementById(
+            "localTypeButton"
+        );
+
+    const homeButton =
+        document.getElementById(
+            "homeTypeButton"
+        );
+
+
+    const localFields =
+        document.getElementById(
+            "localFields"
+        );
+
+    const homeFields =
+        document.getElementById(
+            "homeFields"
+        );
+
+
+    const destination =
+        document.getElementById(
+            "destination"
+        );
+
+    const homeAddress =
+        document.getElementById(
+            "homeAddress"
+        );
+
+
+    if (type === "LOCAL") {
+
+        localButton.classList.add(
+            "active"
+        );
+
+        homeButton.classList.remove(
+            "active"
+        );
+
+
+        localFields.style.display =
+            "block";
+
+        homeFields.style.display =
+            "none";
+
+
+        destination.required = true;
+
+        homeAddress.required = false;
+
+    }
+
+
+    else {
+
+        homeButton.classList.add(
+            "active"
+        );
+
+        localButton.classList.remove(
+            "active"
+        );
+
+
+        localFields.style.display =
+            "none";
+
+        homeFields.style.display =
+            "block";
+
+
+        destination.required = false;
+
+        homeAddress.required = true;
+
+    }
+
+}
+
+
+outingForm.addEventListener(
+    "submit",
+    async function(event) {
+
+        event.preventDefault();
+
+
+        const outingType =
+            document.getElementById(
+                "outingType"
+            ).value;
+
+
+        const destination =
+            document.getElementById(
+                "destination"
+            ).value;
+
+
+        const homeAddress =
+            document.getElementById(
+                "homeAddress"
+            ).value;
+
+
+        const reason =
+            document.getElementById(
+                "reason"
+            ).value;
+
+
+        const outingDate =
+            document.getElementById(
+                "outingDate"
+            ).value;
+
+
+        const expectedReturnDate =
+            document.getElementById(
+                "expectedReturnDate"
+            ).value;
+
+
+        const expectedReturn =
+            document.getElementById(
+                "expectedReturn"
+            ).value;
+
+
+        try {
+
+            const response =
+                await fetch(
+                    "http://localhost:5000/outings",
+                    {
+
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type":
+                                "application/json"
+                        },
+
+                        body: JSON.stringify({
+
+                            user_id:
+                                user.id,
+
+                            outing_type:
+                                outingType,
+
+                            destination:
+                                outingType === "LOCAL"
+                                    ? destination
+                                    : "HOME",
+
+                            reason:
+                                reason,
+
+                            outing_date:
+                                outingDate,
+
+                            expected_return_date:
+                                expectedReturnDate,
+
+                            expected_return:
+                                expectedReturn,
+
+                            home_address:
+                                outingType === "HOME"
+                                    ? homeAddress
+                                    : null
+
+                        })
+
+                    }
+                );
+
+
+            const data =
+                await response.json();
+
+
+            alert(
+                data.message
+            );
+
+
+            if (data.success) {
+
+                outingForm.reset();
+
+                selectOutingType(
+                    "LOCAL"
+                );
+
+                showSection(
+                    "dashboardSection"
+                );
+
+            }
+
+        }
+
+        catch (error) {
+
+            console.log(
+                "Outing submission error:",
+                error
+            );
+
+            alert(
+                "Failed to submit outing request."
+            );
+
+        }
+
+    }
+);
+        
+
+        // Start on dashboard
+
+        showSection(
+            "dashboardSection"
+        );
+
+    </script>
+
+</body>
+
+</html>
